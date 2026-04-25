@@ -6,13 +6,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { Columns, merge } from './column.js';
 import type { Column } from './column.js';
+import { Columns, merge } from './column.js';
 import {
   type Ancestor,
   type GraphRow,
   LinkLine,
-  LinkLineUtils,
   NodeLine,
   PadLine,
   type Renderer,
@@ -146,6 +145,10 @@ function toPadLine<N>(c: Column<N>): PadLine {
 
 export class GraphRowRenderer<N> implements Renderer<N> {
   private columns = new Columns<N>();
+
+  get activeColumns(): ReadonlyArray<Column<N>> {
+    return this.columns.items;
+  }
 
   width(node?: N, parents?: Ancestor<N>[]): number {
     let width = this.columns.length;

@@ -13,9 +13,9 @@ import {
   LinkLine,
   LinkLineUtils,
   NodeLine,
+  type OutputRendererOptions,
   PadLine,
   type Renderer,
-  type OutputRendererOptions,
 } from './types.js';
 
 enum Glyph {
@@ -185,8 +185,8 @@ export class BoxDrawingRenderer<N> implements Renderer<N, string> {
             linkLineStr += this.glyphs[Glyph.HORIZONTAL];
           }
         } else if ((cur & LinkLine.VERT_PARENT) !== 0 && !line.merge) {
-          const left = (cur & (LinkLine.LEFT_MERGE_PARENT | LinkLine.LEFT_FORK_PARENT)) !== 0; // Simplified check
-          const right = (cur & (LinkLine.RIGHT_MERGE_PARENT | LinkLine.RIGHT_FORK_PARENT)) !== 0;
+          // const left = (cur & (LinkLine.LEFT_MERGE_PARENT | LinkLine.LEFT_FORK_PARENT)) !== 0; // Simplified check
+          // const right = (cur & (LinkLine.RIGHT_MERGE_PARENT | LinkLine.RIGHT_FORK_PARENT)) !== 0;
           const leftAny = (cur & (LinkLineUtils.LEFT_MERGE | LinkLineUtils.LEFT_FORK)) !== 0;
           const rightAny = (cur & (LinkLineUtils.RIGHT_MERGE | LinkLineUtils.RIGHT_FORK)) !== 0;
 

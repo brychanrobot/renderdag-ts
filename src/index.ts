@@ -6,14 +6,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-export * from './types.js';
-export * from './render.js';
 export * from './box_drawing.js';
-export * from './svg_layout.js';
+export * from './render.js';
+export * from './types.js';
 
-import { GraphRowRenderer } from './render.js';
 import { BoxDrawingRenderer } from './box_drawing.js';
-import type { GraphRow, Renderer, OutputRendererOptions } from './types.js';
+import { GraphRowRenderer } from './render.js';
+import type { GraphRow, OutputRendererOptions, Renderer } from './types.js';
 
 export class OutputRendererBuilder<N, R extends Renderer<N, GraphRow<N>>> {
   private options: OutputRendererOptions = { minRowHeight: 2 };

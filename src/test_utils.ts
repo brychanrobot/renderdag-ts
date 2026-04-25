@@ -6,8 +6,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { Ancestor, Renderer } from './index.js';
 import { MiniDag } from './drawdag.js';
+import type { Ancestor, Renderer } from './index.js';
 import type { TestFixture } from './test_fixtures.js';
 import { Ancestor as AncestorFactory } from './types.js';
 
@@ -16,7 +16,7 @@ export function renderString(
   renderer: Renderer<string, string>,
   order?: string[],
 ): string {
-  const { dag: ascii, messages, reserve, ancestors: ancestorEdges, missing } = fixture;
+  const { messages, reserve, ancestors: ancestorEdges } = fixture;
 
   const dag = new MiniDag(fixture.dag);
 
@@ -42,7 +42,7 @@ export function renderString(
 
   // 2. Remove missing nodes from traversal edges
   const missingSet = new Set(fixture.missing || []);
-  for (const [node, parents] of traversalEdges.entries()) {
+  for (const parents of traversalEdges.values()) {
     for (const p of parents) {
       if (missingSet.has(p)) {
         parents.delete(p);
@@ -86,10 +86,11 @@ export function renderString(
     }
   }
 
-  const nodes = dag.all();
   const ancestorSet = new Set(ancestorEdges.map(([n, p]) => `${n}:${p}`));
 
-  reserve.forEach((s) => renderer.reserve(s));
+  reserve.forEach((s) => {
+    renderer.reserve(s);
+  });
 
   const messageMap = new Map(messages);
 

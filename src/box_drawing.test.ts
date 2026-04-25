@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { GraphRowRenderer } from './index.js';
 import * as fixtures from './test_fixtures.js';
 import { renderString } from './test_utils.js';

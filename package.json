@@ -2,21 +2,24 @@
   "name": "renderdag-ts",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/index.ts",
   "type": "module",
   "scripts": {
     "test": "vitest run",
     "check-types": "tsc",
-    "format": "prettier --write .",
-    "check-format": "prettier --check ."
+    "format": "biome format --write .",
+    "check-format": "biome format .",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "check": "biome check --write ."
   },
   "keywords": [],
   "author": "Bryant Chandler (https://github.com/brychanrobot)",
   "license": "MIT",
   "packageManager": "pnpm@10.33.0",
   "devDependencies": {
+    "@biomejs/biome": "^2.4.13",
     "@types/node": "^25.6.0",
-    "prettier": "^3.8.3",
     "typescript": "^6.0.3",
     "vitest": "^4.1.5"
   }

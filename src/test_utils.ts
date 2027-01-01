@@ -26,10 +26,12 @@ export function renderString(
       if (parent === 'Anonymous') {
         dag.parents.set(node, new Set());
       } else {
-        if (!dag.parents.has(node)) {
-          dag.parents.set(node, new Set());
+        let nodeParents = dag.parents.get(node);
+        if (!nodeParents) {
+          nodeParents = new Set();
+          dag.parents.set(node, nodeParents);
         }
-        dag.parents.get(node)!.add(parent);
+        nodeParents.add(parent);
       }
     }
   }
@@ -126,7 +128,7 @@ export function renderString(
     out
       .trimEnd()
       .split(/\r?\n/)
-      .map((l) => '            ' + l)
+      .map((l) => `            ${l}`)
       .join('\n')
   );
 }

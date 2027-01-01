@@ -132,7 +132,7 @@ export class BoxDrawingRenderer<N> implements Renderer<N, string> {
     let needExtraPadLine = false;
 
     if (this.extraPadLine !== null) {
-      out += this.extraPadLine.trimEnd() + '\n';
+      out += `${this.extraPadLine.trimEnd()}\n`;
       this.extraPadLine = null;
     }
 
@@ -140,7 +140,7 @@ export class BoxDrawingRenderer<N> implements Renderer<N, string> {
     for (const entry of line.nodeLine) {
       switch (entry) {
         case NodeLine.Node:
-          nodeLineStr += line.glyph + ' ';
+          nodeLineStr += `${line.glyph} `;
           break;
         case NodeLine.Parent:
           nodeLineStr += this.glyphs[Glyph.PARENT];
@@ -156,9 +156,9 @@ export class BoxDrawingRenderer<N> implements Renderer<N, string> {
 
     const firstMsg = messageLines.next();
     if (!firstMsg.done && firstMsg.value !== undefined) {
-      nodeLineStr += ' ' + firstMsg.value;
+      nodeLineStr += ` ${firstMsg.value}`;
     }
-    out += nodeLineStr.trimEnd() + '\n';
+    out += `${nodeLineStr.trimEnd()}\n`;
 
     if (line.linkLine) {
       let linkLineStr = '';
@@ -263,9 +263,9 @@ export class BoxDrawingRenderer<N> implements Renderer<N, string> {
 
       const nextMsg = messageLines.next();
       if (!nextMsg.done && nextMsg.value !== undefined) {
-        linkLineStr += ' ' + nextMsg.value;
+        linkLineStr += ` ${nextMsg.value}`;
       }
-      out += linkLineStr.trimEnd() + '\n';
+      out += `${linkLineStr.trimEnd()}\n`;
     }
 
     if (line.termLine) {
@@ -282,9 +282,9 @@ export class BoxDrawingRenderer<N> implements Renderer<N, string> {
         }
         const nextMsg = messageLines.next();
         if (!nextMsg.done && nextMsg.value !== undefined) {
-          termLineStr += ' ' + nextMsg.value;
+          termLineStr += ` ${nextMsg.value}`;
         }
-        out += termLineStr.trimEnd() + '\n';
+        out += `${termLineStr.trimEnd()}\n`;
       }
       needExtraPadLine = true;
     }
@@ -296,8 +296,8 @@ export class BoxDrawingRenderer<N> implements Renderer<N, string> {
 
     for (const msg of messageLines) {
       let padLineStr = basePadLine;
-      padLineStr += ' ' + msg;
-      out += padLineStr.trimEnd() + '\n';
+      padLineStr += ` ${msg}`;
+      out += `${padLineStr.trimEnd()}\n`;
       needExtraPadLine = false;
     }
 

@@ -21,7 +21,7 @@ function ancestorIsDirect<N>(ancestor: Ancestor<N>): boolean {
   return ancestor.type === 'Parent' || ancestor.type === 'Anonymous';
 }
 
-function ancestorToColumn<N>(ancestor: Ancestor<N>): any {
+function ancestorToColumn<N>(ancestor: Ancestor<N>): Column<N> {
   switch (ancestor.type) {
     case 'Ancestor':
       return { type: 'Ancestor', id: ancestor.id };
@@ -76,7 +76,8 @@ class AncestorColumnBounds {
 
     let maxParent = target;
     for (let i = indices.length - 1; i >= 0; i--) {
-      const idx = indices[i]!;
+      const idx = indices[i];
+      if (idx === undefined) continue;
       const anc = columns.get(idx);
       if (anc && ancestorIsDirect(anc)) {
         maxParent = Math.max(idx, target);
@@ -210,6 +211,9 @@ export class GraphRowRenderer<N> implements Renderer<N> {
     nodeLine[column] = NodeLine.Node;
 
     const linkLine: LinkLine[] = this.columns.items.map(toLinkLine);
+    const orLinkLine = (idx: number, flags: LinkLine): void => {
+      linkLine[idx] = (linkLine[idx] ?? LinkLine.NONE) | flags;
+    };
     let needLinkLine = false;
 
     const termLine: boolean[] = this.columns.items.map(() => false);
@@ -223,7 +227,10 @@ export class GraphRowRenderer<N> implements Renderer<N> {
       if (p.type !== 'Anonymous') {
         const index = this.columns.find(p.id);
         if (index !== undefined) {
-          this.columns.set(index, merge(this.columns.get(index)!, ancestorToColumn(p)));
+          const existing = this.columns.get(index);
+          if (existing) {
+            this.columns.set(index, merge(existing, ancestorToColumn(p)));
+          }
           parentColumns.set(index, p);
           found = true;
         }
@@ -232,7 +239,10 @@ export class GraphRowRenderer<N> implements Renderer<N> {
       if (!found) {
         const index = this.columns.findEmpty(column);
         if (index !== undefined) {
-          this.columns.set(index, merge(this.columns.get(index)!, ancestorToColumn(p)));
+          const existing = this.columns.get(index);
+          if (existing) {
+            this.columns.set(index, merge(existing, ancestorToColumn(p)));
+          }
           parentColumns.set(index, p);
         } else {
           const newIndex = this.columns.length;
@@ -262,13 +272,12 @@ export class GraphRowRenderer<N> implements Renderer<N> {
           parentColumns.delete(parentColumn);
           parentColumns.set(column, parent);
 
-          const wasDirect = (linkLine[parentColumn]! & LinkLine.VERT_PARENT) !== 0;
-          linkLine[column]! |= wasDirect
-            ? LinkLine.RIGHT_FORK_PARENT
-            : LinkLine.RIGHT_FORK_ANCESTOR;
+          const wasDirect =
+            ((linkLine[parentColumn] ?? LinkLine.NONE) & LinkLine.VERT_PARENT) !== 0;
+          orLinkLine(column, wasDirect ? LinkLine.RIGHT_FORK_PARENT : LinkLine.RIGHT_FORK_ANCESTOR);
 
           for (let i = column + 1; i < parentColumn; i++) {
-            linkLine[i]! |= wasDirect ? LinkLine.HORIZ_PARENT : LinkLine.HORIZ_ANCESTOR;
+            orLinkLine(i, wasDirect ? LinkLine.HORIZ_PARENT : LinkLine.HORIZ_ANCESTOR);
           }
 
           linkLine[parentColumn] = wasDirect
@@ -283,44 +292,46 @@ export class GraphRowRenderer<N> implements Renderer<N> {
     const bounds = AncestorColumnBounds.new(parentColumns, column);
     if (bounds) {
       for (const i of bounds.range()) {
-        linkLine[i]! |= bounds.horizontalLine(i);
+        orLinkLine(i, bounds.horizontalLine(i));
         needLinkLine = true;
       }
 
       if (bounds.maxParent > column) {
-        linkLine[column]! |= LinkLine.RIGHT_MERGE_PARENT;
+        orLinkLine(column, LinkLine.RIGHT_MERGE_PARENT);
         needLinkLine = true;
       } else if (bounds.maxAncestor > column) {
-        linkLine[column]! |= LinkLine.RIGHT_MERGE_ANCESTOR;
+        orLinkLine(column, LinkLine.RIGHT_MERGE_ANCESTOR);
         needLinkLine = true;
       }
 
       if (bounds.minParent < column) {
-        linkLine[column]! |= LinkLine.LEFT_MERGE_PARENT;
+        orLinkLine(column, LinkLine.LEFT_MERGE_PARENT);
         needLinkLine = true;
       } else if (bounds.minAncestor < column) {
-        linkLine[column]! |= LinkLine.LEFT_MERGE_ANCESTOR;
+        orLinkLine(column, LinkLine.LEFT_MERGE_ANCESTOR);
         needLinkLine = true;
       }
 
       for (const [i, p] of parentColumns.entries()) {
-        const col = this.columns.get(i)!;
-        padLines[i] = toPadLine(col);
+        const col = this.columns.get(i);
+        if (col) {
+          padLines[i] = toPadLine(col);
+        }
 
         if (i < column) {
-          linkLine[i]! |= ancestorToLinkLine(
-            p,
-            LinkLine.RIGHT_FORK_PARENT,
-            LinkLine.RIGHT_FORK_ANCESTOR,
+          orLinkLine(
+            i,
+            ancestorToLinkLine(p, LinkLine.RIGHT_FORK_PARENT, LinkLine.RIGHT_FORK_ANCESTOR),
           );
         } else if (i === column) {
-          linkLine[i]! |=
-            LinkLine.CHILD | ancestorToLinkLine(p, LinkLine.VERT_PARENT, LinkLine.VERT_ANCESTOR);
+          orLinkLine(
+            i,
+            LinkLine.CHILD | ancestorToLinkLine(p, LinkLine.VERT_PARENT, LinkLine.VERT_ANCESTOR),
+          );
         } else {
-          linkLine[i]! |= ancestorToLinkLine(
-            p,
-            LinkLine.LEFT_FORK_PARENT,
-            LinkLine.LEFT_FORK_ANCESTOR,
+          orLinkLine(
+            i,
+            ancestorToLinkLine(p, LinkLine.LEFT_FORK_PARENT, LinkLine.LEFT_FORK_ANCESTOR),
           );
         }
       }

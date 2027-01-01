@@ -1,6 +1,6 @@
 {
   "name": "renderdag-ts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "TypeScript port of Sapling's renderdag library for rendering DAGs",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

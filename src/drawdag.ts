@@ -13,7 +13,8 @@ function strSucc(s: string): string {
   const chars = Array.from(s);
   let i = chars.length - 1;
   while (i >= 0) {
-    const c = chars[i]!;
+    const c = chars[i];
+    if (c === undefined) break;
     if (c === 'z') {
       chars[i] = 'a';
       i--;
@@ -28,7 +29,7 @@ function strSucc(s: string): string {
       return chars.join('');
     }
   }
-  return 'a' + chars.join('');
+  return `a${chars.join('')}`;
 }
 
 /**
@@ -42,7 +43,7 @@ export function parseDrawDag(text: string): Map<string, Set<string>> {
     if (y < 0 || x < 0 || y >= lines.length) return ' ';
     const line = lines[y];
     if (!line || x >= line.length) return ' ';
-    return line[x]!;
+    return line[x] ?? ' ';
   };
 
   const isName = (ch: string, dir: Direction): boolean => {
@@ -94,7 +95,8 @@ export function parseDrawDag(text: string): Map<string, Set<string>> {
     const queue = toVisit.filter((s) => s.expected.includes(get(s.y, s.x)));
 
     while (queue.length > 0) {
-      const state = queue.pop()!;
+      const state = queue.pop();
+      if (!state) break;
       const key = `${state.y},${state.x},${state.expected},${state.isRange}`;
       if (visited.has(key)) continue;
       visited.add(key);
@@ -142,24 +144,30 @@ export function parseDrawDag(text: string): Map<string, Set<string>> {
   };
 
   for (let y = 0; y < lines.length; y++) {
-    for (let x = 0; x < lines[y]!.length; x++) {
+    const line = lines[y];
+    if (!line) continue;
+    for (let x = 0; x < line.length; x++) {
       const ch = get(y, x);
       if (isName(ch, direction)) {
         const name = getName(y, x);
-        if (!edges.has(name)) {
-          edges.set(name, new Set());
+        let nameEdges = edges.get(name);
+        if (!nameEdges) {
+          nameEdges = new Set();
+          edges.set(name, nameEdges);
         }
         for (const { parent, isRange } of getParents(y, x)) {
           if (!isRange) {
-            edges.get(name)!.add(parent);
+            nameEdges.add(parent);
           } else {
             let current = parent;
             while (true) {
               const next = strSucc(current);
-              if (!edges.has(next)) {
-                edges.set(next, new Set());
+              let nextEdges = edges.get(next);
+              if (!nextEdges) {
+                nextEdges = new Set();
+                edges.set(next, nextEdges);
               }
-              edges.get(next)!.add(current);
+              nextEdges.add(current);
               if (next === name) break;
               current = next;
             }

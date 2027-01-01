@@ -25,7 +25,7 @@ export function matches<N>(column: Column<N>, n: N): boolean {
   }
 }
 
-function variant(column: Column<any>): number {
+function variant<N>(column: Column<N>): number {
   switch (column.type) {
     case 'Empty':
       return 0;

@@ -57,5 +57,5 @@ jobs:
       - name: Show npm version
         run: npm --version
 
-      - name: Publish to npm
-        run: npm publish --provenance --access public
+      - name: Stage publish to npm
+        run: npm stage publish --provenance --access public
